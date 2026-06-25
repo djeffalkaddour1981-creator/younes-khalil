@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Younes & Khalil - Salon de Coiffure</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        /* Styles (identiques à la version précédente) */
+        * { margin:0; padding:0; box-sizing:border-box; }
+        :root {
+            --black: #0a0a0a; --white: #fcfcfc; --gold: #d4af37; --gold-light: #f0d060;
+            --gray-900: #1a1a1a; --gray-800: #2a2a2a; --gray-700: #3a3a3a;
+            --gray-600: #6a6a6a; --gray-400: #9a9a9a; --gray-200: #d0d0d0;
+            --shadow: 0 20px 60px rgba(0,0,0,0.3); --radius: 16px;
+            --transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+        }
+        [data-theme="dark"] {
+            --bg-primary: #0a0a0a; --bg-secondary: #141414; --bg-card: #1a1a1a;
+            --bg-input: #222; --text-primary: #fcfcfc; --text-secondary: #b0b0b0;
+            --border-color: #2a2a2a; --shadow-card: 0 10px 30px rgba(0,0,0,0.6);
+        }
+        [data-theme="light"] {
+            --bg-primary: #f8f6f3; --bg-secondary: #ffffff; --bg-card: #ffffff;
+            --bg-input: #f0eeea; --text-primary: #0a0a0a; --text-secondary: #4a4a4a;
+            --border-color: #e0ddd8; --shadow-card: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: var(--transition);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        .container { max-width:1280px; margin:0 auto; padding:0 24px; }
+        .gold-text { color:var(--gold); }
+        .btn {
+            display:inline-flex; align-items:center; gap:10px; padding:14px 32px;
+            border-radius:50px; font-weight:600; border:none; cursor:pointer;
+            transition:var(--transition); background:var(--gold); color:#0a0a0a;
+            box-shadow:0 4px 20px rgba(212,175,55,0.3);
+        }
+        .btn:hover { transform:translateY(-3px); box-shadow:0 8px 30px rgba(212,175,55,0.5); background:var(--gold-light); }
+        .btn-outline { background:transparent; border:2px solid var(--gold); color:var(--gold); box-shadow:none; }
+        .btn-outline:hover { background:var(--gold); color:#0a0a0a; }
+        .btn-dark { background:var(--gray-900); color:white; box-shadow:none; }
+        .btn-dark:hover { background:var(--gray-800); transform:translateY(-3px); }
+        .btn-sm { padding:10px 22px; font-size:0.85rem; }
+        .btn-block { width:100%; justify-content:center; }
+        .card {
+            background:var(--bg-card); border-radius:var(--radius); padding:24px;
+            box-shadow:var(--shadow-card); border:1px solid var(--border-color);
+            transition:var(--transition);
+        }
+        .card:hover { transform:translateY(-4px); }
+        .form-group { margin-bottom:20px; }
+        .form-group label { display:block; font-weight:500; margin-bottom:6px; color:var(--text-secondary); }
+        .form-control {
+            width:100%; padding:14px 18px; border-radius:12px; border:2px solid var(--border-color);
+            background:var(--bg-input); color:var(--text-primary); font-size:1rem;
+            transition:var(--transition); outline:none;
+        }
+        .form-control:focus { border-color:var(--gold); box-shadow:0 0 0 4px rgba(212,175,55,0.15); }
+        .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+        .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+        .hidden { display:none !important; }
+        .text-center { text-align:center; }
+        .text-secondary { color:var(--text-secondary); }
+        .mt-24 { margin-top:24px; }
+        .mb-24 { margin-bottom:24px; }
+        .flex-between { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+        .section-title {
+            font-family:'Playfair Display',serif; font-size:1.8rem; margin-bottom:24px;
+            position:relative; display:inline-block;
+        }
+        .section-title::after {
+            content:''; position:absolute; bottom:-6px; left:0;
+            width:50%; height:3px; background:var(--gold);
+        }
+        .auth-container { max-width:440px; margin:60px auto; padding:0 16px; }
+        .auth-container .card { padding:40px; }
+        .auth-container h2 { font-family:'Playfair Display',serif; font-size:2rem; margin-bottom:8px; }
+        .auth-container p { color:var(--text-secondary); margin-bottom:24px; }
+        .auth-link { color:var(--gold); cursor:pointer; font-weight:600; }
+        .auth-link:hover { text-decoration:underline; }
+        .notification {
+            position:fixed; bottom:30px; right:30px; background:var(--bg-card);
+            border:1px solid var(--gold); border-radius:var(--radius); padding:18px 28px;
+            box-shadow:var(--shadow); max-width:400px; z-index:9999;
+            display:flex; align-items:center; gap:14px;
+            animation:slideUp 0.4s ease; border-left:6px solid var(--gold);
+        }
+        .notification .icon { color:var(--gold); font-size:1.4rem; }
+        .notification .msg { font-weight:500; }
+        @keyframes slideUp { from { opacity:0; transform:translateY(40px); } to { opacity:1; transform:translateY(0); } }
+        .navbar {
+            background:var(--bg-secondary); border-bottom:1px solid var(--border-color);
+            padding:16px 0; position:sticky; top:0; z-index:1000;
+            backdrop-filter:blur(12px);
+        }
+        .navbar .container { display:flex; align-items:center; justify-content:space-between; }
+        .logo {
+            font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700;
+            letter-spacing:-0.5px; color:var(--gold); text-decoration:none;
+        }
+        .logo span { color:var(--text-primary); }
+        .nav-links {
+            display:flex; align-items:center; gap:28px; list-style:none;
+        }
+        .nav-links a {
+            color:var(--text-secondary); text-decoration:none; font-weight:500;
+            font-size:0.95rem; transition:var(--transition); position:relative;
+        }
+        .nav-links a:hover, .nav-links a.active { color:var(--gold); }
+        .nav-links a::after {
+            content:''; position:absolute; bottom:-4px; left:0;
+            width:0; height:2px; background:var(--gold); transition:var(--transition);
+        }
+        .nav-links a:hover::after, .nav-links a.active::after { width:100%; }
+        .nav-links a.disabled { opacity:0.4; pointer-events:none; }
+        .theme-toggle {
+            background:var(--bg-input); border:none; width:44px; height:44px;
+            border-radius:50%; display:flex; align-items:center; justify-content:center;
+            color:var(--text-primary); font-size:1.2rem; cursor:pointer;
+            transition:var(--transition);
+        }
+        .theme-toggle:hover { background:var(--gold); color:#0a0a0a; }
+        .mobile-menu-btn { display:none; background:none; border:none; color:var(--text-primary); font-size:1.6rem; cursor:pointer; }
+        @media (max-width:768px) {
+            .nav-links { display:none; flex-direction:column; gap:16px; background:var(--bg-secondary); padding:24px; border-radius:var(--radius); position:absolute; top:70px; right:20px; width:220px; border:1px solid var(--border-color); }
+            .nav-links.open { display:flex; }
+            .mobile-menu-btn { display:block; }
+            .grid-2 { grid-template-columns:1fr; }
+            .grid-4 { grid-template-columns:1fr 1fr; }
+        }
+        .status-banner { display:inline-flex; align-items:center; gap:12px; padding:12px 32px; border-radius:50px; background:var(--bg-card); border:1px solid var(--border-color); margin-bottom:20px; font-weight:600; }
+        .status-dot { width:14px; height:14px; border-radius:50%; display:inline-block; animation:pulse-dot 2s infinite; }
+        .status-dot.open { background:#10b981; }
+        .status-dot.closed { background:#ef4444; }
+        @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.6;transform:scale(0.9);} }
+        .calendar-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+        .calendar-grid .day-name { text-align:center; font-weight:600; font-size:0.75rem; text-transform:uppercase; color:var(--text-secondary); padding:8px 0; }
+        .calendar-grid .day-cell { aspect-ratio:1; display:flex; align-items:center; justify-content:center; border-radius:10px; font-weight:500; cursor:pointer; transition:var(--transition); background:var(--bg-input); color:var(--text-primary); border:2px solid transparent; }
+        .calendar-grid .day-cell:hover:not(.disabled) { border-color:var(--gold); transform:scale(1.05); }
+        .calendar-grid .day-cell.selected { background:var(--gold); color:#0a0a0a; border-color:var(--gold); }
+        .calendar-grid .day-cell.disabled { opacity:0.3; cursor:not-allowed; }
+        .calendar-grid .day-cell.other-month { opacity:0.3; }
+        .time-slots { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+        .time-slot { padding:10px 20px; border-radius:50px; border:2px solid var(--border-color); background:var(--bg-input); color:var(--text-primary); font-weight:500; cursor:pointer; transition:var(--transition); font-size:0.9rem; }
+        .time-slot:hover:not(.booked):not(.disabled) { border-color:var(--gold); background:var(--gold); color:#0a0a0a; }
+        .time-slot.selected { background:var(--gold); border-color:var(--gold); color:#0a0a0a; }
+        .time-slot.booked { opacity:0.3; cursor:not-allowed; text-decoration:line-through; }
+        .stat-card { background:var(--bg-card); border-radius:var(--radius); padding:24px; border:1px solid var(--border-color); text-align:center; }
+        .stat-card .stat-number { font-size:2.8rem; font-weight:700; color:var(--gold); font-family:'Playfair Display',serif; }
+        .stat-card .stat-label { color:var(--text-secondary); font-weight:500; margin-top:4px; }
+        .stat-card .stat-icon { font-size:2rem; color:var(--gold); opacity:0.4; margin-bottom:8px; }
+        .appointment-item { display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-radius:12px; background:var(--bg-input); border-left:4px solid var(--gold); margin-bottom:12px; transition:var(--transition); }
+        .appointment-item:hover { transform:translateX(6px); }
+        .appointment-item .info { display:flex; flex-direction:column; gap:2px; }
+        .appointment-item .info .name { font-weight:600; }
+        .appointment-item .info .detail { font-size:0.85rem; color:var(--text-secondary); }
+        .appointment-item .actions { display:flex; gap:8px; }
+        .badge { display:inline-block; padding:4px 16px; border-radius:50px; font-size:0.75rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+        .badge-open { background:#10b981; color:white; }
+        .badge-closed { background:#ef4444; color:white; }
+        .badge-pending { background:#f59e0b; color:white; }
+        .badge-confirmed { background:#3b82f6; color:white; }
+        .badge-cancelled { background:#6b7280; color:white; }
+        .badge-accepted { background:#10b981; color:white; }
+        .badge-rejected { background:#ef4444; color:white; }
+        .tabs { display:flex; gap:4px; background:var(--bg-input); border-radius:12px; padding:4px; margin-bottom:28px; }
+        .tab { padding:10px 24px; border-radius:10px; font-weight:600; cursor:pointer; transition:var(--transition); background:transparent; border:none; color:var(--text-secondary); flex:1; text-align:center; }
+        .tab.active { background:var(--gold); color:#0a0a0a; box-shadow:0 4px 16px rgba(212,175,55,0.3); }
+        .tab:hover:not(.active) { background:var(--border-color); }
+        .spinner { display:inline-block; width:20px; height:20px; border:3px solid rgba(0,0,0,0.1); border-top-color:#0a0a0a; border-radius:50%; animation:spin 0.6s linear infinite; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        .admin-toggle { display:flex; align-items:center; gap:12px; padding:8px 16px; border-radius:50px; background:var(--bg-input); border:1px solid var(--border-color); cursor:pointer; font-weight:500; }
+        .admin-toggle input { display:none; }
+        .admin-toggle .slider { width:44px; height:24px; background:var(--gray-600); border-radius:50px; position:relative; transition:var(--transition); }
+        .admin-toggle .slider::after { content:''; width:18px; height:18px; background:white; border-radius:50%; position:absolute; top:3px; left:3px; transition:var(--transition); }
+        .admin-toggle input:checked + .slider { background:var(--gold); }
+        .admin-toggle input:checked + .slider::after { transform:translateX(20px); }
+        .hero { padding:60px 0 40px; text-align:center; }
+        .hero h1 { font-family:'Playfair Display',serif; font-size:4rem; font-weight:700; margin-bottom:12px; }
+        .hero h1 .gold-text { font-size:4.2rem; }
+        .hero p { font-size:1.2rem; color:var(--text-secondary); max-width:600px; margin:0 auto 32px; }
+        .user-badge { display:inline-flex; align-items:center; gap:8px; padding:6px 16px; background:var(--gold); color:#0a0a0a; border-radius:50px; font-weight:600; font-size:0.85rem; }
+        .logout-btn { background:transparent; border:1px solid var(--border-color); padding:6px 16px; border-radius:50px; color:var(--text-secondary); cursor:pointer; transition:var(--transition); font-size:0.85rem; }
+        .logout-btn:hover { background:var(--gold); color:#0a0a0a; border-color:var(--gold); }
+        .notif-bell { position:relative; cursor:pointer; }
+        .notif-bell .badge-count {
+            position:absolute; top:-8px; right:-8px; background:#ef4444; color:white;
+            border-radius:50%; padding:2px 6px; font-size:0.7rem; font-weight:700;
+        }
+        .notif-dropdown {
+            position:absolute; top:40px; right:0; background:var(--bg-card); border:1px solid var(--border-color);
+            border-radius:var(--radius); padding:12px; min-width:280px; max-width:320px;
+            box-shadow:var(--shadow); z-index:100;
+        }
+        .notif-dropdown .notif-item { padding:8px 12px; border-bottom:1px solid var(--border-color); font-size:0.9rem; }
+        .notif-dropdown .notif-item:last-child { border-bottom:none; }
+        .notif-dropdown .notif-item .notif-date { font-size:0.7rem; color:var(--text-secondary); }
+    </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar" id="mainNav">
+    <div class="container">
+        <a href="#" class="logo">Younes <span>&</span> Khalil</a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#" class="active" data-page="home">Accueil</a></li>
+            <li><a href="#" data-page="book">Réservation</a></li>
+            <li><a href="#" data-page="history">Historique</a></li>
+            <li><a href="#" data-page="dashboard" id="dashboardLink">Tableau de bord</a></li>
+            <li>
+                <span class="notif-bell" id="notifBell">
+                    <i class="fas fa-bell" style="font-size:1.2rem;color:var(--text-secondary);"></i>
+                    <span class="badge-count hidden" id="notifCount">0</span>
+                    <div class="notif-dropdown hidden" id="notifDropdown"></div>
+                </span>
+            </li>
+            <li><button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></button></li>
+            <li><span class="user-badge" id="userBadge"><i class="fas fa-user"></i> <span id="userNameDisplay">Invité</span></span></li>
+            <li><button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Déconnexion</button></li>
+        </ul>
+        <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+    </div>
+</nav>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="container" id="app">
+
+    <!-- ===== PAGE: HOME ===== -->
+    <section id="page-home">
+        <div class="hero">
+            <div class="status-banner" id="statusBanner">
+                <span class="status-dot open" id="statusDot"></span>
+                <span id="statusText">Ouvert</span>
+                <span style="font-weight:400;color:var(--text-secondary);">•</span>
+                <span id="statusHours" style="font-weight:400;color:var(--text-secondary);">08:00 - 20:00</span>
+            </div>
+            <h1>Bienvenue chez <span class="gold-text">Younes & Khalil</span></h1>
+            <p>Réservez votre rendez-vous en quelques secondes. Une expérience de coiffure premium vous attend.</p>
+            <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+                <a href="#" class="btn" data-page="book"><i class="fas fa-calendar-check"></i> Réserver maintenant</a>
+                <a href="#" class="btn btn-outline" data-page="dashboard"><i class="fas fa-chart-pie"></i> Tableau de bord</a>
+            </div>
+        </div>
+        <div class="grid-4 mt-24" id="quickStats">
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-calendar-day"></i></div><div class="stat-number" id="todayCount">0</div><div class="stat-label">Rendez-vous aujourd'hui</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-calendar-plus"></i></div><div class="stat-number" id="upcomingCount">0</div><div class="stat-label">À venir</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-number" id="clientCount">0</div><div class="stat-label">Clients enregistrés</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-number" id="statusStat">🟢</div><div class="stat-label">État du salon</div></div>
+        </div>
+    </section>
+
+    <!-- ===== PAGE: BOOK ===== -->
+    <section id="page-book" class="hidden">
+        <h2 class="section-title">📅 Réserver un rendez-vous</h2>
+        <div class="grid-2">
+            <div class="card">
+                <h3 style="margin-bottom:16px;">Choisissez une date</h3>
+                <div class="calendar-grid" id="calendarGrid"></div>
+                <div style="margin-top:16px;display:flex;justify-content:space-between;">
+                    <button class="btn btn-sm btn-outline" id="prevMonth"><i class="fas fa-chevron-left"></i></button>
+                    <span id="monthYear" style="font-weight:600;"></span>
+                    <button class="btn btn-sm btn-outline" id="nextMonth"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+            <div class="card">
+                <h3 style="margin-bottom:8px;">Créneaux disponibles</h3>
+                <p class="text-secondary" style="font-size:0.9rem;" id="selectedDateDisplay">Sélectionnez une date</p>
+                <div class="time-slots" id="timeSlots"></div>
+                <hr style="border-color:var(--border-color);margin:20px 0;">
+                <form id="bookingForm">
+                    <div class="form-group">
+                        <label>Nom complet *</label>
+                        <input type="text" class="form-control" id="clientName" placeholder="Votre nom" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Téléphone *</label>
+                        <input type="tel" class="form-control" id="clientPhone" placeholder="06 12 34 56 78" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email * (pour les notifications)</label>
+                        <input type="email" class="form-control" id="clientEmail" placeholder="votre@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Service</label>
+                        <select class="form-control" id="serviceSelect">
+                            <option value="Coupe homme">Coupe homme</option>
+                            <option value="Coupe femme">Coupe femme</option>
+                            <option value="Coloration">Coloration</option>
+                            <option value="Brushing">Brushing</option>
+                            <option value="Barbe">Barbe</option>
+                            <option value="Soin">Soin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-block" id="bookBtn"><i class="fas fa-check"></i> Confirmer la réservation</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PAGE: HISTORY ===== -->
+    <section id="page-history" class="hidden">
+        <h2 class="section-title">📋 Historique des rendez-vous</h2>
+        <div class="tabs" id="historyTabs">
+            <button class="tab active" data-filter="all">Tous</button>
+            <button class="tab" data-filter="upcoming">À venir</button>
+            <button class="tab" data-filter="past">Passés</button>
+            <button class="tab" data-filter="cancelled">Annulés</button>
+        </div>
+        <div id="historyList"></div>
+    </section>
+
+    <!-- ===== PAGE: DASHBOARD ===== -->
+    <section id="page-dashboard" class="hidden">
+        <div class="flex-between mb-24">
+            <h2 class="section-title" style="margin-bottom:0;">📊 Tableau de bord</h2>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <button class="btn btn-sm btn-dark" id="toggleSalonBtn"><i class="fas fa-power-off"></i> <span id="toggleSalonLabel">Fermer le salon</span></button>
+                <button class="btn btn-sm btn-outline" id="refreshDashboard"><i class="fas fa-sync"></i></button>
+            </div>
+        </div>
+        <div class="grid-4 mb-24">
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-calendar-day"></i></div><div class="stat-number" id="dashToday">0</div><div class="stat-label">Aujourd'hui</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-calendar-plus"></i></div><div class="stat-number" id="dashUpcoming">0</div><div class="stat-label">À venir</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-number" id="dashClients">0</div><div class="stat-label">Clients</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-number" id="dashStatus">🟢</div><div class="stat-label">État</div></div>
+        </div>
+        <h3 style="margin-bottom:16px;">📌 Toutes les réservations</h3>
+        <div id="dashboardAppointments"></div>
+    </section>
+
+    <!-- ===== AUTH PAGES ===== -->
+    <section id="page-auth" class="hidden">
+        <div class="auth-container" id="authContainer">
+            <div id="loginForm" class="card">
+                <h2>🔐 Connexion</h2>
+                <p>Connectez-vous pour accéder à votre espace.</p>
+                <form id="loginFormElement">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" class="form-control" id="loginEmail" placeholder="votre@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mot de passe</label>
+                        <input type="password" class="form-control" id="loginPassword" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-block"><i class="fas fa-sign-in-alt"></i> Se connecter</button>
+                </form>
+                <p style="margin-top:20px;text-align:center;color:var(--text-secondary);">
+                    Pas encore de compte ? <span class="auth-link" id="showRegisterLink">S'inscrire</span>
+                </p>
+            </div>
+            <div id="registerForm" class="card hidden">
+                <h2>📝 Inscription</h2>
+                <p>Créez votre compte client ou administrateur.</p>
+                <form id="registerFormElement">
+                    <div class="form-group">
+                        <label>Nom complet</label>
+                        <input type="text" class="form-control" id="registerName" placeholder="Votre nom" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" class="form-control" id="registerEmail" placeholder="votre@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mot de passe</label>
+                        <input type="password" class="form-control" id="registerPassword" placeholder="••••••••" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Rôle</label>
+                        <select class="form-control" id="registerRole">
+                            <option value="user">Utilisateur</option>
+                            <option value="admin">Administrateur</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-block"><i class="fas fa-user-plus"></i> Créer mon compte</button>
+                </form>
+                <p style="margin-top:20px;text-align:center;color:var(--text-secondary);">
+                    Déjà un compte ? <span class="auth-link" id="showLoginLink">Se connecter</span>
+                </p>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ===== NOTIFICATION CONTAINER ===== -->
+<div id="notificationContainer"></div>
+
+<script>
+    // ============================================================
+    // CONFIGURATION EMAILJS (optionnelle)
+    // ============================================================
+    const EMAILJS_CONFIG = {
+        PUBLIC_KEY: 'VOTRE_CLE_PUBLIQUE',
+        SERVICE_ID: 'VOTRE_SERVICE_ID',
+        TEMPLATE_ID: 'VOTRE_TEMPLATE_ID',
+        DESTINATION: 'Kadiroudjeffal2017@gmail.com'
+    };
+    if (EMAILJS_CONFIG.PUBLIC_KEY !== 'VOTRE_CLE_PUBLIQUE') {
+        emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY);
+    }
+
+    // ============================================================
+    // GESTION DES UTILISATEURS (localStorage)
+    // ============================================================
+    const USERS_KEY = 'younes_khalil_users';
+    const SESSION_KEY = 'younes_khalil_session';
+    const NOTIF_KEY = 'younes_khalil_notifications';
+
+    function getDefaultUsers() {
+        return [
+            { id: 1, name: 'Admin', email: 'admin@younes-khalil.com', password: 'admin123', role: 'admin' }
+        ];
+    }
+
+    function getUsers() {
+        const data = localStorage.getItem(USERS_KEY);
+        if (!data) {
+            localStorage.setItem(USERS_KEY, JSON.stringify(getDefaultUsers()));
+            return getDefaultUsers();
+        }
+        return JSON.parse(data);
+    }
+
+    function saveUsers(users) {
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function getSession() {
+        const data = localStorage.getItem(SESSION_KEY);
+        return data ? JSON.parse(data) : null;
+    }
+
+    function setSession(user) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+    }
+
+    function clearSession() {
+        localStorage.removeItem(SESSION_KEY);
+    }
+
+    function findUserByEmail(email) {
+        const users = getUsers();
+        return users.find(u => u.email.toLowerCase() === email.toLowerCase());
+    }
+
+    function createUser(name, email, password = 'client123', role = 'user') {
+        const users = getUsers();
+        if (findUserByEmail(email)) return null;
+        const newUser = { id: users.length + 1, name, email, password, role };
+        users.push(newUser);
+        saveUsers(users);
+        return newUser;
+    }
+
+    function authenticate(email, password) {
+        const user = findUserByEmail(email);
+        if (user && user.password === password) return user;
+        return null;
+    }
+
+    // Notifications utilisateur
+    function getNotifications(userId) {
+        const data = localStorage.getItem(NOTIF_KEY);
+        const all = data ? JSON.parse(data) : [];
+        return all.filter(n => n.userId === userId);
+    }
+
+    function addNotification(userId, message, type = 'info') {
+        const data = localStorage.getItem(NOTIF_KEY);
+        const all = data ? JSON.parse(data) : [];
+        const notif = {
+            id: Date.now(),
+            userId,
+            message,
+            type,
+            date: new Date().toISOString(),
+            read: false
+        };
+        all.push(notif);
+        localStorage.setItem(NOTIF_KEY, JSON.stringify(all));
+        return notif;
+    }
+
+    function markNotificationsAsRead(userId) {
+        const data = localStorage.getItem(NOTIF_KEY);
+        if (!data) return;
+        const all = JSON.parse(data);
+        all.forEach(n => { if (n.userId === userId) n.read = true; });
+        localStorage.setItem(NOTIF_KEY, JSON.stringify(all));
+    }
+
+    function getUnreadCount(userId) {
+        const data = localStorage.getItem(NOTIF_KEY);
+        if (!data) return 0;
+        return JSON.parse(data).filter(n => n.userId === userId && !n.read).length;
+    }
+
+    // ============================================================
+    // ÉTAT DE L'APPLICATION
+    // ============================================================
+    let state = {
+        currentUser: null,
+        currentPage: 'home',
+        selectedDate: null,
+        selectedTime: null,
+        currentMonth: new Date().getMonth(),
+        currentYear: new Date().getFullYear(),
+        theme: 'dark',
+        appointments: [],
+        clients: [],
+        settings: { isOpen: true, openTime: '08:00', closeTime: '20:00', workingDays: [1,2,3,4,5,6] },
+    };
+
+    // ============================================================
+    // CHARGEMENT DES DONNÉES
+    // ============================================================
+    function loadAppData() {
+        if (!localStorage.getItem('appointments_demo')) {
+            const demo = [
+                { id: 1, clientId: 1, date: '2026-06-26', time: '10:00', service: 'Coupe homme', status: 'confirmed' },
+                { id: 2, clientId: 2, date: '2026-06-26', time: '14:30', service: 'Coloration', status: 'pending' },
+                { id: 3, clientId: 3, date: '2026-06-27', time: '09:00', service: 'Brushing', status: 'confirmed' },
+                { id: 4, clientId: 1, date: '2026-06-20', time: '11:00', service: 'Barbe', status: 'cancelled' },
+            ];
+            localStorage.setItem('appointments_demo', JSON.stringify(demo));
+        }
+        state.appointments = JSON.parse(localStorage.getItem('appointments_demo'));
+
+        if (!localStorage.getItem('clients_demo')) {
+            const clients = [
+                { id: 1, name: 'Jean Dupont', phone: '0612345678', email: 'jean@example.com', userId: 1 },
+                { id: 2, name: 'Marie Martin', phone: '0698765432', email: 'marie@example.com', userId: 2 },
+                { id: 3, name: 'Thomas Lefèvre', phone: '0655443322', email: 'thomas@example.com', userId: 3 },
+            ];
+            localStorage.setItem('clients_demo', JSON.stringify(clients));
+        }
+        state.clients = JSON.parse(localStorage.getItem('clients_demo'));
+    }
+
+    function saveAppointments() {
+        localStorage.setItem('appointments_demo', JSON.stringify(state.appointments));
+    }
+    function saveClients() {
+        localStorage.setItem('clients_demo', JSON.stringify(state.clients));
+    }
+
+    // ============================================================
+    // DOM REFS
+    // ============================================================
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => document.querySelectorAll(sel);
+
+    const pages = {
+        home: $('#page-home'),
+        book: $('#page-book'),
+        history: $('#page-history'),
+        dashboard: $('#page-dashboard'),
+        auth: $('#page-auth'),
+    };
+    const navLinks = $$('.nav-links a[data-page]');
+    const dashboardLink = $('#dashboardLink');
+    const mobileMenuBtn = $('#mobileMenuBtn');
+    const navLinksContainer = $('#navLinks');
+    const themeToggle = $('#themeToggle');
+    const logoutBtn = $('#logoutBtn');
+    const userBadgeName = $('#userNameDisplay');
+    const notifBell = $('#notifBell');
+    const notifDropdown = $('#notifDropdown');
+    const notifCount = $('#notifCount');
+
+    // ============================================================
+    // THEME
+    // ============================================================
+    function setTheme(theme) {
+        state.theme = theme;
+        document.documentElement.setAttribute('data-theme', theme);
+        themeToggle.innerHTML = theme === 'dark' ? '<i class="fas fa-moon"></i>' : '<i class="fas fa-sun"></i>';
+        localStorage.setItem('theme', theme);
+    }
+    themeToggle.addEventListener('click', () => {
+        setTheme(state.theme === 'dark' ? 'light' : 'dark');
+    });
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    setTheme(savedTheme);
+
+    // ============================================================
+    // AUTH / SESSION
+    // ============================================================
+    function updateUIForUser(user) {
+        if (user) {
+            userBadgeName.textContent = user.name + (user.role === 'admin' ? ' (Admin)' : '');
+            pages.auth.classList.add('hidden');
+            document.querySelector('#mainNav').style.display = 'block';
+            if (user.role === 'admin') {
+                dashboardLink.classList.remove('disabled');
+                dashboardLink.style.display = 'inline';
+            } else {
+                dashboardLink.classList.add('disabled');
+                if (state.currentPage === 'dashboard') navigate('home');
+            }
+            navigate('home');
+            updateNotificationBadge();
+        } else {
+            userBadgeName.textContent = 'Invité';
+            Object.values(pages).forEach(p => p.classList.add('hidden'));
+            pages.auth.classList.remove('hidden');
+            showLoginForm();
+            document.querySelector('#mainNav').style.display = 'block';
+        }
+    }
+
+    function showLoginForm() {
+        $('#loginForm').classList.remove('hidden');
+        $('#registerForm').classList.add('hidden');
+    }
+    function showRegisterForm() {
+        $('#loginForm').classList.add('hidden');
+        $('#registerForm').classList.remove('hidden');
+    }
+
+    $('#showRegisterLink').addEventListener('click', showRegisterForm);
+    $('#showLoginLink').addEventListener('click', showLoginForm);
+
+    $('#registerFormElement').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = $('#registerName').value.trim();
+        const email = $('#registerEmail').value.trim();
+        const password = $('#registerPassword').value.trim();
+        const role = $('#registerRole').value;
+        if (!name || !email || !password) {
+            showNotification('Veuillez remplir tous les champs.', 'fa-exclamation-circle');
+            return;
+        }
+        const user = createUser(name, email, password, role);
+        if (!user) {
+            showNotification('Cet email est déjà utilisé.', 'fa-times-circle');
+            return;
+        }
+        showNotification('Compte créé avec succès ! Vous êtes connecté.', 'fa-check-circle');
+        setSession(user);
+        state.currentUser = user;
+        updateUIForUser(user);
+        loadAppData();
+        renderAll();
+    });
+
+    $('#loginFormElement').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = $('#loginEmail').value.trim();
+        const password = $('#loginPassword').value.trim();
+        const user = authenticate(email, password);
+        if (!user) {
+            showNotification('Email ou mot de passe incorrect.', 'fa-times-circle');
+            return;
+        }
+        showNotification('Bienvenue ' + user.name + ' !', 'fa-hand-peace');
+        setSession(user);
+        state.currentUser = user;
+        updateUIForUser(user);
+        loadAppData();
+        renderAll();
+    });
+
+    logoutBtn.addEventListener('click', () => {
+        clearSession();
+        state.currentUser = null;
+        updateUIForUser(null);
+        showNotification('Déconnecté.', 'fa-sign-out-alt');
+    });
+
+    // ============================================================
+    // NOTIFICATIONS UI
+    // ============================================================
+    function updateNotificationBadge() {
+        if (!state.currentUser) return;
+        const count = getUnreadCount(state.currentUser.id);
+        if (count > 0) {
+            notifCount.classList.remove('hidden');
+            notifCount.textContent = count;
+        } else {
+            notifCount.classList.add('hidden');
+        }
+    }
+
+    function renderNotifications() {
+        if (!state.currentUser) return;
+        const notifs = getNotifications(state.currentUser.id);
+        notifDropdown.innerHTML = '';
+        if (notifs.length === 0) {
+            notifDropdown.innerHTML = '<div class="notif-item">Aucune notification</div>';
+        } else {
+            notifs.slice().reverse().forEach(n => {
+                const div = document.createElement('div');
+                div.className = 'notif-item';
+                const date = new Date(n.date);
+                const dateStr = date.toLocaleDateString('fr-FR') + ' ' + date.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+                div.innerHTML = `
+                    <div>${n.message}</div>
+                    <div class="notif-date">${dateStr}</div>
+                `;
+                notifDropdown.appendChild(div);
+            });
+        }
+        markNotificationsAsRead(state.currentUser.id);
+        updateNotificationBadge();
+    }
+
+    notifBell.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !notifDropdown.classList.contains('hidden');
+        if (isOpen) {
+            notifDropdown.classList.add('hidden');
+        } else {
+            renderNotifications();
+            notifDropdown.classList.remove('hidden');
+        }
+    });
+    document.addEventListener('click', () => {
+        notifDropdown.classList.add('hidden');
+    });
+
+    // ============================================================
+    // NAVIGATION
+    // ============================================================
+    function navigate(page) {
+        if (!state.currentUser) {
+            Object.values(pages).forEach(p => p.classList.add('hidden'));
+            pages.auth.classList.remove('hidden');
+            return;
+        }
+        if (page === 'dashboard' && state.currentUser.role !== 'admin') {
+            showNotification('Accès réservé aux administrateurs.', 'fa-lock');
+            return;
+        }
+        Object.values(pages).forEach(p => p.classList.add('hidden'));
+        if (pages[page]) pages[page].classList.remove('hidden');
+        state.currentPage = page;
+        navLinks.forEach(link => {
+            link.classList.toggle('active', link.dataset.page === page);
+        });
+        navLinksContainer.classList.remove('open');
+        if (page === 'dashboard') renderDashboard();
+        if (page === 'history') renderHistory();
+        if (page === 'book') { renderCalendar(); renderTimeSlots(); }
+        if (page === 'home') renderHomeStats();
+    }
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            navigate(link.dataset.page);
+        });
+    });
+    document.querySelectorAll('[data-page]').forEach(el => {
+        el.addEventListener('click', (e) => {
+            e.preventDefault();
+            navigate(el.dataset.page);
+        });
+    });
+
+    mobileMenuBtn.addEventListener('click', () => {
+        navLinksContainer.classList.toggle('open');
+    });
+
+    // ============================================================
+    // NOTIFICATION TOAST
+    // ============================================================
+    function showNotification(message, icon = 'fa-bell', duration = 4000) {
+        const container = $('#notificationContainer');
+        const el = document.createElement('div');
+        el.className = 'notification';
+        el.innerHTML = `<span class="icon"><i class="fas ${icon}"></i></span><span class="msg">${message}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateX(40px)';
+            setTimeout(() => el.remove(), 400);
+        }, duration);
+    }
+
+    // ============================================================
+    // WHATSAPP
+    // ============================================================
+    function sendWhatsApp(client, appointment) {
+        const phone = '213698771288';
+        const message = `Nouvelle réservation chez Younes & Khalil :
+    • Client : ${client.name}
+    • Service : ${appointment.service}
+    • Date : ${new Date(appointment.date + 'T00:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+    • Heure : ${appointment.time}
+    • Téléphone : ${client.phone}
+    • Email : ${client.email}`;
+        window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`, '_blank');
+    }
+
+    // ============================================================
+    // STATUS
+    // ============================================================
+    function updateStatusUI() {
+        const isOpen = state.settings.isOpen;
+        const dot = $('#statusDot');
+        const text = $('#statusText');
+        const statusStat = $('#statusStat');
+        const dashStatus = $('#dashStatus');
+        const toggleLabel = $('#toggleSalonLabel');
+
+        dot.className = `status-dot ${isOpen ? 'open' : 'closed'}`;
+        text.textContent = isOpen ? 'Ouvert' : 'Fermé';
+        if (statusStat) statusStat.textContent = isOpen ? '🟢' : '🔴';
+        if (dashStatus) dashStatus.textContent = isOpen ? '🟢' : '🔴';
+        if (toggleLabel) toggleLabel.textContent = isOpen ? 'Fermer le salon' : 'Ouvrir le salon';
+        const statusStatHome = document.querySelector('#quickStats .stat-card:last-child .stat-number');
+        if (statusStatHome) statusStatHome.textContent = isOpen ? '🟢' : '🔴';
+    }
+
+    $('#toggleSalonBtn')?.addEventListener('click', () => {
+        state.settings.isOpen = !state.settings.isOpen;
+        updateStatusUI();
+        showNotification(`Salon ${state.settings.isOpen ? 'ouvert' : 'fermé'}`, 'fa-store');
+        renderDashboard();
+        renderHomeStats();
+    });
+
+    // ============================================================
+    // CALENDAR
+    // ============================================================
+    function renderCalendar() {
+        const grid = $('#calendarGrid');
+        const monthYear = $('#monthYear');
+        const { currentMonth, currentYear } = state;
+
+        monthYear.textContent = new Date(currentYear, currentMonth).toLocaleString('fr-FR', { month: 'long', year: 'numeric' });
+
+        const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        const today = new Date();
+        const todayStr = today.toISOString().slice(0,10);
+
+        let html = '';
+        const dayNames = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+        dayNames.forEach(d => html += `<div class="day-name">${d}</div>`);
+
+        let startOffset = firstDay === 0 ? 6 : firstDay - 1;
+
+        const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
+        for (let i = startOffset - 1; i >= 0; i--) {
+            const day = prevMonthDays - i;
+            html += `<div class="day-cell other-month disabled">${day}</div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+            const dateObj = new Date(currentYear, currentMonth, d);
+            const dateStr = dateObj.toISOString().slice(0,10);
+            const dayOfWeek = dateObj.getDay();
+            const isWorkingDay = state.settings.workingDays.includes(dayOfWeek === 0 ? 7 : dayOfWeek);
+            const isPast = dateStr < todayStr;
+            const isSelected = state.selectedDate === dateStr;
+            const isBooked = state.appointments.some(a => a.date === dateStr && a.status !== 'cancelled' && a.status !== 'rejected');
+            const disabled = !state.settings.isOpen || !isWorkingDay || isPast || isBooked;
+            let cls = `day-cell`;
+            if (disabled) cls += ' disabled';
+            if (isSelected) cls += ' selected';
+            if (dateStr === todayStr) cls += ' today';
+            html += `<div class="${cls}" data-date="${dateStr}">${d}</div>`;
+        }
+
+        const totalCells = startOffset + daysInMonth;
+        const remaining = (7 - (totalCells % 7)) % 7;
+        for (let d = 1; d <= remaining; d++) {
+            html += `<div class="day-cell other-month disabled">${d}</div>`;
+        }
+
+        grid.innerHTML = html;
+
+        grid.querySelectorAll('.day-cell:not(.disabled)').forEach(cell => {
+            cell.addEventListener('click', () => {
+                state.selectedDate = cell.dataset.date;
+                state.selectedTime = null;
+                renderCalendar();
+                renderTimeSlots();
+                const dateObj = new Date(state.selectedDate + 'T00:00:00');
+                if (!isNaN(dateObj)) {
+                    $('#selectedDateDisplay').textContent = `📅 ${dateObj.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`;
+                }
+            });
+        });
+
+        if (state.selectedDate) {
+            const dateObj = new Date(state.selectedDate + 'T00:00:00');
+            if (!isNaN(dateObj)) {
+                $('#selectedDateDisplay').textContent = `📅 ${dateObj.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`;
+            }
+        }
+    }
+
+    // ============================================================
+    // TIME SLOTS
+    // ============================================================
+    function renderTimeSlots() {
+        const container = $('#timeSlots');
+        container.innerHTML = '';
+        if (!state.selectedDate) {
+            container.innerHTML = '<p class="text-secondary">Veuillez sélectionner une date.</p>';
+            return;
+        }
+        if (!state.settings.isOpen) {
+            container.innerHTML = '<p class="text-secondary" style="color:#ef4444;">Le salon est fermé. Aucun créneau disponible.</p>';
+            return;
+        }
+
+        const dateStr = state.selectedDate;
+        const today = new Date().toISOString().slice(0,10);
+        const isToday = dateStr === today;
+        const now = new Date();
+        const currentHour = now.getHours();
+        const currentMinute = now.getMinutes();
+
+        const slots = [];
+        for (let h = 8; h <= 19; h++) {
+            for (let m = 0; m < 60; m += 30) {
+                const hourStr = String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+                if (isToday) {
+                    const slotHour = h;
+                    const slotMin = m;
+                    if (slotHour < currentHour || (slotHour === currentHour && slotMin <= currentMinute + 5)) continue;
+                }
+                slots.push(hourStr);
+            }
+        }
+
+        const bookedTimes = state.appointments
+            .filter(a => a.date === dateStr && a.status !== 'cancelled' && a.status !== 'rejected')
+            .map(a => a.time);
+
+        slots.forEach(time => {
+            const isBooked = bookedTimes.includes(time);
+            const el = document.createElement('div');
+            el.className = `time-slot ${isBooked ? 'booked' : ''}`;
+            if (state.selectedTime === time && !isBooked) el.classList.add('selected');
+            el.textContent = time;
+            if (!isBooked) {
+                el.addEventListener('click', () => {
+                    state.selectedTime = time;
+                    renderTimeSlots();
+                });
+            }
+            container.appendChild(el);
+        });
+
+        if (slots.length === 0) {
+            container.innerHTML = '<p class="text-secondary">Aucun créneau disponible pour cette date.</p>';
+        }
+    }
+
+    // ============================================================
+    // BOOKING FORM (avec création de compte automatique)
+    // ============================================================
+    $('#bookingForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = $('#bookBtn');
+        const originalText = btn.innerHTML;
+
+        if (!state.selectedDate || !state.selectedTime) {
+            showNotification('Veuillez sélectionner une date et un créneau.', 'fa-exclamation-circle');
+            return;
+        }
+        if (!state.settings.isOpen) {
+            showNotification('Le salon est fermé. Impossible de réserver.', 'fa-times-circle');
+            return;
+        }
+
+        const name = $('#clientName').value.trim();
+        const phone = $('#clientPhone').value.trim();
+        const email = $('#clientEmail').value.trim();
+        const service = $('#serviceSelect').value;
+
+        if (!name || !phone || !email) {
+            showNotification('Veuillez remplir tous les champs obligatoires (*).', 'fa-exclamation-circle');
+            return;
+        }
+
+        const exists = state.appointments.some(a => a.date === state.selectedDate && a.time === state.selectedTime && a.status !== 'cancelled' && a.status !== 'rejected');
+        if (exists) {
+            showNotification('Ce créneau est déjà réservé.', 'fa-times-circle');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> En cours...';
+
+        try {
+            // 1. Créer ou récupérer l'utilisateur
+            let user = findUserByEmail(email);
+            if (!user) {
+                // Créer un compte utilisateur avec un mot de passe par défaut
+                const newUser = createUser(name, email, 'client123', 'user');
+                if (!newUser) {
+                    showNotification('Erreur lors de la création du compte.', 'fa-times-circle');
+                    btn.disabled = false;
+                    btn.innerHTML = originalText;
+                    return;
+                }
+                user = newUser;
+                showNotification(`📧 Un compte a été créé pour vous (mot de passe : client123).`, 'fa-info-circle', 5000);
+            }
+
+            // 2. Créer ou mettre à jour le client
+            let client = state.clients.find(c => c.email === email);
+            if (!client) {
+                client = { id: state.clients.length + 1, name, phone, email, userId: user.id };
+                state.clients.push(client);
+                saveClients();
+            } else {
+                client.name = name;
+                client.phone = phone;
+                client.userId = user.id;
+                saveClients();
+            }
+
+            // 3. Créer le rendez-vous
+            const appt = {
+                id: state.appointments.length + 1,
+                clientId: client.id,
+                date: state.selectedDate,
+                time: state.selectedTime,
+                service,
+                status: 'pending',
+            };
+            state.appointments.push(appt);
+            saveAppointments();
+
+            // 4. Notifier tous les administrateurs
+            const admins = getUsers().filter(u => u.role === 'admin');
+            admins.forEach(admin => {
+                addNotification(admin.id, `📩 Nouvelle réservation de ${client.name} pour ${service} le ${new Date(appt.date).toLocaleDateString('fr-FR')} à ${appt.time}`, 'info');
+            });
+
+            // 5. Notifier l'utilisateur (le client)
+            addNotification(user.id, `✅ Votre rendez-vous du ${new Date(appt.date).toLocaleDateString('fr-FR')} à ${appt.time} a été enregistré. En attente de confirmation.`, 'info');
+
+            // 6. WhatsApp
+            sendWhatsApp(client, appt);
+
+            // 7. Email (si configuré)
+            if (EMAILJS_CONFIG.PUBLIC_KEY !== 'VOTRE_CLE_PUBLIQUE') {
+                try {
+                    await emailjs.send(
+                        EMAILJS_CONFIG.SERVICE_ID,
+                        EMAILJS_CONFIG.TEMPLATE_ID,
+                        {
+                            to_email: EMAILJS_CONFIG.DESTINATION,
+                            name: client.name,
+                            service: appt.service,
+                            date: new Date(appt.date + 'T00:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+                            time: appt.time,
+                            phone: client.phone,
+                            email: client.email,
+                        }
+                    );
+                } catch (err) { console.warn('Email non envoyé:', err); }
+            }
+
+            showNotification(
+                `Rendez-vous confirmé pour ${name} le ${new Date(state.selectedDate).toLocaleDateString('fr-FR')} à ${state.selectedTime}`,
+                'fa-check-circle'
+            );
+            showNotification('📱 Message WhatsApp envoyé au salon.', 'fa-whatsapp', 3000);
+
+            // Réinitialiser
+            $('#clientName').value = '';
+            $('#clientPhone').value = '';
+            $('#clientEmail').value = '';
+            state.selectedTime = null;
+            renderTimeSlots();
+            renderCalendar();
+            renderHomeStats();
+            if (state.currentUser.role === 'admin') renderDashboard();
+            updateNotificationBadge();
+
+        } catch (error) {
+            console.error(error);
+            showNotification('Une erreur est survenue. Veuillez réessayer.', 'fa-times-circle');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    });
+
+    // ============================================================
+    // HISTORY
+    // ============================================================
+    function renderHistory(filter = 'all') {
+        const container = $('#historyList');
+        let items = [...state.appointments].sort((a,b) => b.id - a.id);
+
+        const today = new Date().toISOString().slice(0,10);
+        if (filter === 'upcoming') items = items.filter(a => a.date >= today && a.status !== 'cancelled' && a.status !== 'rejected');
+        else if (filter === 'past') items = items.filter(a => a.date < today);
+        else if (filter === 'cancelled') items = items.filter(a => a.status === 'cancelled' || a.status === 'rejected');
+
+        if (items.length === 0) {
+            container.innerHTML = `<p class="text-secondary" style="padding:20px;">Aucun rendez-vous à afficher.</p>`;
+            return;
+        }
+
+        let html = '';
+        items.forEach(a => {
+            const client = state.clients.find(c => c.id === a.clientId);
+            const dateObj = new Date(a.date + 'T00:00:00');
+            const dateStr = dateObj.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+            const statusMap = { pending: 'En attente', confirmed: 'Confirmé', cancelled: 'Annulé', accepted: 'Accepté', rejected: 'Refusé' };
+            const badgeMap = { pending: 'badge-pending', confirmed: 'badge-confirmed', cancelled: 'badge-cancelled', accepted: 'badge-accepted', rejected: 'badge-rejected' };
+            const status = a.status || 'pending';
+            html += `
+                <div class="appointment-item">
+                    <div class="info">
+                        <span class="name">${client ? client.name : 'Inconnu'}</span>
+                        <span class="detail">${dateStr} • ${a.time} • ${a.service}</span>
+                        <span class="badge ${badgeMap[status] || 'badge-pending'}">${statusMap[status] || status}</span>
+                    </div>
+                    ${status !== 'cancelled' && status !== 'rejected' && a.date >= today ? `
+                        <div class="actions">
+                            <button class="btn btn-sm btn-dark cancel-appt" data-id="${a.id}"><i class="fas fa-times"></i></button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+
+        container.querySelectorAll('.cancel-appt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = parseInt(btn.dataset.id);
+                const appt = state.appointments.find(a => a.id === id);
+                if (appt && confirm(`Annuler le rendez-vous du ${appt.date} à ${appt.time} ?`)) {
+                    appt.status = 'cancelled';
+                    saveAppointments();
+                    // Notifier le client
+                    const client = state.clients.find(c => c.id === appt.clientId);
+                    if (client && client.userId) {
+                        addNotification(client.userId, `❌ Votre rendez-vous du ${new Date(appt.date).toLocaleDateString('fr-FR')} à ${appt.time} a été annulé.`, 'rejected');
+                    }
+                    showNotification(`Rendez-vous annulé.`, 'fa-trash');
+                    renderHistory(filter);
+                    renderCalendar();
+                    renderHomeStats();
+                    renderDashboard();
+                    updateNotificationBadge();
+                }
+            });
+        });
+    }
+
+    document.querySelectorAll('#historyTabs .tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('#historyTabs .tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            renderHistory(tab.dataset.filter);
+        });
+    });
+
+    // ============================================================
+    // DASHBOARD (avec notifications aux clients)
+    // ============================================================
+    function renderDashboard() {
+        if (state.currentUser.role !== 'admin') return;
+
+        const today = new Date().toISOString().slice(0,10);
+        const todayApps = state.appointments.filter(a => a.date === today && a.status !== 'cancelled' && a.status !== 'rejected');
+        const upcoming = state.appointments.filter(a => a.date >= today && a.status !== 'cancelled' && a.status !== 'rejected');
+        const clients = state.clients.length;
+
+        $('#dashToday').textContent = todayApps.length;
+        $('#dashUpcoming').textContent = upcoming.length;
+        $('#dashClients').textContent = clients;
+        updateStatusUI();
+
+        const container = $('#dashboardAppointments');
+        const all = [...state.appointments].sort((a,b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+        if (all.length === 0) {
+            container.innerHTML = '<p class="text-secondary">Aucune réservation.</p>';
+            return;
+        }
+        let html = '';
+        all.forEach(a => {
+            const client = state.clients.find(c => c.id === a.clientId);
+            const dateObj = new Date(a.date + 'T00:00:00');
+            const dateStr = dateObj.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+            const statusMap = { pending: 'En attente', confirmed: 'Confirmé', cancelled: 'Annulé', accepted: 'Accepté', rejected: 'Refusé' };
+            const badgeMap = { pending: 'badge-pending', confirmed: 'badge-confirmed', cancelled: 'badge-cancelled', accepted: 'badge-accepted', rejected: 'badge-rejected' };
+            const status = a.status || 'pending';
+            const borderColor = status === 'pending' ? '#f59e0b' : status === 'accepted' ? '#10b981' : status === 'rejected' ? '#ef4444' : status === 'confirmed' ? '#3b82f6' : '#6b7280';
+            html += `
+                <div class="appointment-item" style="border-left-color: ${borderColor};">
+                    <div class="info">
+                        <span class="name">${client ? client.name : 'Inconnu'} • ${a.service}</span>
+                        <span class="detail">${dateStr} • ${a.time} • ${client ? client.phone : ''}</span>
+                        <span class="badge ${badgeMap[status] || 'badge-pending'}">${statusMap[status] || status}</span>
+                    </div>
+                    <div class="actions">
+                        ${status === 'pending' ? `
+                            <button class="btn btn-sm btn-dark accept-appt" data-id="${a.id}"><i class="fas fa-check"></i> Accepter</button>
+                            <button class="btn btn-sm btn-dark reject-appt" data-id="${a.id}"><i class="fas fa-times"></i> Refuser</button>
+                        ` : ''}
+                        ${status === 'accepted' || status === 'confirmed' ? `
+                            <button class="btn btn-sm btn-dark cancel-appt" data-id="${a.id}"><i class="fas fa-times"></i></button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+
+        // Accepter
+        container.querySelectorAll('.accept-appt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = parseInt(btn.dataset.id);
+                const appt = state.appointments.find(a => a.id === id);
+                if (appt) {
+                    appt.status = 'accepted';
+                    saveAppointments();
+                    // Notifier le client
+                    const client = state.clients.find(c => c.id === appt.clientId);
+                    if (client && client.userId) {
+                        addNotification(client.userId, `✅ Votre rendez-vous du ${new Date(appt.date).toLocaleDateString('fr-FR')} à ${appt.time} a été accepté !`, 'accepted');
+                        // Si le client est connecté, mettre à jour le badge
+                        if (state.currentUser.id === client.userId) {
+                            updateNotificationBadge();
+                        }
+                    }
+                    showNotification(`Rendez-vous accepté ✅`, 'fa-check');
+                    renderDashboard();
+                    renderHistory();
+                    renderCalendar();
+                    updateNotificationBadge();
+                }
+            });
+        });
+
+        // Refuser
+        container.querySelectorAll('.reject-appt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = parseInt(btn.dataset.id);
+                const appt = state.appointments.find(a => a.id === id);
+                if (appt && confirm(`Refuser ce rendez-vous ?`)) {
+                    appt.status = 'rejected';
+                    saveAppointments();
+                    const client = state.clients.find(c => c.id === appt.clientId);
+                    if (client && client.userId) {
+                        addNotification(client.userId, `❌ Votre rendez-vous du ${new Date(appt.date).toLocaleDateString('fr-FR')} à ${appt.time} a été refusé.`, 'rejected');
+                        if (state.currentUser.id === client.userId) {
+                            updateNotificationBadge();
+                        }
+                    }
+                    showNotification(`Rendez-vous refusé ❌`, 'fa-times');
+                    renderDashboard();
+                    renderHistory();
+                    renderCalendar();
+                    updateNotificationBadge();
+                }
+            });
+        });
+
+        // Annuler (depuis le dashboard)
+        container.querySelectorAll('.cancel-appt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = parseInt(btn.dataset.id);
+                const appt = state.appointments.find(a => a.id === id);
+                if (appt && confirm(`Annuler ce rendez-vous ?`)) {
+                    appt.status = 'cancelled';
+                    saveAppointments();
+                    const client = state.clients.find(c => c.id === appt.clientId);
+                    if (client && client.userId) {
+                        addNotification(client.userId, `❌ Votre rendez-vous du ${new Date(appt.date).toLocaleDateString('fr-FR')} à ${appt.time} a été annulé par l'administrateur.`, 'rejected');
+                        if (state.currentUser.id === client.userId) {
+                            updateNotificationBadge();
+                        }
+                    }
+                    showNotification(`Rendez-vous annulé.`, 'fa-trash');
+                    renderDashboard();
+                    renderHistory();
+                    renderCalendar();
+                    renderHomeStats();
+                    updateNotificationBadge();
+                }
+            });
+        });
+    }
+
+    // ============================================================
+    // HOME STATS
+    // ============================================================
+    function renderHomeStats() {
+        const today = new Date().toISOString().slice(0,10);
+        const todayApps = state.appointments.filter(a => a.date === today && a.status !== 'cancelled' && a.status !== 'rejected');
+        const upcoming = state.appointments.filter(a => a.date >= today && a.status !== 'cancelled' && a.status !== 'rejected');
+        $('#todayCount').textContent = todayApps.length;
+        $('#upcomingCount').textContent = upcoming.length;
+        $('#clientCount').textContent = state.clients.length;
+        updateStatusUI();
+    }
+
+    // ============================================================
+    // CALENDAR NAVIGATION
+    // ============================================================
+    $('#prevMonth').addEventListener('click', () => {
+        if (state.currentMonth === 0) { state.currentMonth = 11; state.currentYear--; }
+        else state.currentMonth--;
+        renderCalendar();
+    });
+    $('#nextMonth').addEventListener('click', () => {
+        if (state.currentMonth === 11) { state.currentMonth = 0; state.currentYear++; }
+        else state.currentMonth++;
+        renderCalendar();
+    });
+
+    // ============================================================
+    // RENDER ALL
+    // ============================================================
+    function renderAll() {
+        renderHomeStats();
+        renderCalendar();
+        renderTimeSlots();
+        if (state.currentUser && state.currentUser.role === 'admin') {
+            renderDashboard();
+        }
+        if (state.currentPage === 'history') renderHistory();
+        updateNotificationBadge();
+    }
+
+    // ============================================================
+    // INIT
+    // ============================================================
+    function init() {
+        const session = getSession();
+        if (session) {
+            state.currentUser = session;
+            loadAppData();
+            updateUIForUser(session);
+        } else {
+            updateUIForUser(null);
+            loadAppData();
+        }
+        if (state.currentUser) {
+            navigate('home');
+        } else {
+            Object.values(pages).forEach(p => p.classList.add('hidden'));
+            pages.auth.classList.remove('hidden');
+            showLoginForm();
+        }
+        setTimeout(() => {
+            if (state.currentUser) {
+                showNotification('👋 Bonjour ' + state.currentUser.name + ' !', 'fa-hand-peace');
+            }
+        }, 600);
+    }
+
+    init();
+</script>
+</body>
+</html>
