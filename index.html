@@ -505,6 +505,13 @@
         return JSON.parse(data).filter(n => n.userId === userId && !n.read).length;
     }
 
+    function formatDateLocal(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
     // ============================================================
     // ÉTAT DE L'APPLICATION
     // ============================================================
@@ -601,14 +608,28 @@
             userBadgeName.textContent = user.name + (user.role === 'admin' ? ' (Admin)' : '');
             pages.auth.classList.add('hidden');
             document.querySelector('#mainNav').style.display = 'block';
-            if (user.role === 'admin') {
-                dashboardLink.classList.remove('disabled');
-                dashboardLink.style.display = 'inline';
+
+            $$('.nav-links > li').forEach(li => {
+                const isDashboard = li.querySelector('#dashboardLink');
+                if (isDashboard) {
+                    if (user.role === 'admin') {
+                        li.style.display = 'block';
+                        dashboardLink.classList.remove('disabled');
+                        dashboardLink.style.display = 'inline';
+                    } else {
+                        li.style.display = 'none';
+                        dashboardLink.classList.add('disabled');
+                    }
+                } else {
+                    li.style.display = 'block';
+                }
+            });
+
+            if (user.role !== 'admin' && state.currentPage === 'dashboard') {
+                navigate('home');
             } else {
-                dashboardLink.classList.add('disabled');
-                if (state.currentPage === 'dashboard') navigate('home');
+                navigate(state.currentPage || 'home');
             }
-            navigate('home');
             updateNotificationBadge();
         } else {
             userBadgeName.textContent = 'Invité';
@@ -616,6 +637,15 @@
             pages.auth.classList.remove('hidden');
             showLoginForm();
             document.querySelector('#mainNav').style.display = 'block';
+
+            $$('.nav-links > li').forEach(li => {
+                const hasThemeToggle = li.querySelector('#themeToggle');
+                if (hasThemeToggle) {
+                    li.style.display = 'block';
+                } else {
+                    li.style.display = 'none';
+                }
+            });
         }
     }
 
@@ -751,7 +781,16 @@
         navLinksContainer.classList.remove('open');
         if (page === 'dashboard') renderDashboard();
         if (page === 'history') renderHistory();
-        if (page === 'book') { renderCalendar(); renderTimeSlots(); }
+        if (page === 'book') {
+            renderCalendar();
+            renderTimeSlots();
+            if (state.currentUser) {
+                const client = state.clients.find(c => c.email.toLowerCase() === state.currentUser.email.toLowerCase());
+                $('#clientName').value = client ? client.name : state.currentUser.name;
+                $('#clientEmail').value = state.currentUser.email;
+                $('#clientPhone').value = client ? client.phone : '';
+            }
+        }
         if (page === 'home') renderHomeStats();
     }
 
@@ -831,6 +870,34 @@
         renderHomeStats();
     });
 
+    function getAvailableSlotsCount(dateStr) {
+        const today = formatDateLocal(new Date());
+        const isToday = dateStr === today;
+        const now = new Date();
+        const currentHour = now.getHours();
+        const currentMinute = now.getMinutes();
+
+        let slotsCount = 0;
+        const bookedTimes = state.appointments
+            .filter(a => a.date === dateStr && a.status !== 'cancelled' && a.status !== 'rejected')
+            .map(a => a.time);
+
+        for (let h = 8; h <= 19; h++) {
+            for (let m = 0; m < 60; m += 30) {
+                const hourStr = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+                if (isToday) {
+                    const slotHour = h;
+                    const slotMin = m;
+                    if (slotHour < currentHour || (slotHour === currentHour && slotMin <= currentMinute + 5)) continue;
+                }
+                if (!bookedTimes.includes(hourStr)) {
+                    slotsCount++;
+                }
+            }
+        }
+        return slotsCount;
+    }
+
     // ============================================================
     // CALENDAR
     // ============================================================
@@ -844,7 +911,7 @@
         const firstDay = new Date(currentYear, currentMonth, 1).getDay();
         const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
         const today = new Date();
-        const todayStr = today.toISOString().slice(0,10);
+        const todayStr = formatDateLocal(today);
 
         let html = '';
         const dayNames = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
@@ -860,13 +927,13 @@
 
         for (let d = 1; d <= daysInMonth; d++) {
             const dateObj = new Date(currentYear, currentMonth, d);
-            const dateStr = dateObj.toISOString().slice(0,10);
+            const dateStr = formatDateLocal(dateObj);
             const dayOfWeek = dateObj.getDay();
             const isWorkingDay = state.settings.workingDays.includes(dayOfWeek === 0 ? 7 : dayOfWeek);
             const isPast = dateStr < todayStr;
             const isSelected = state.selectedDate === dateStr;
-            const isBooked = state.appointments.some(a => a.date === dateStr && a.status !== 'cancelled' && a.status !== 'rejected');
-            const disabled = !state.settings.isOpen || !isWorkingDay || isPast || isBooked;
+            const isFullyBooked = getAvailableSlotsCount(dateStr) === 0;
+            const disabled = !state.settings.isOpen || !isWorkingDay || isPast || isFullyBooked;
             let cls = `day-cell`;
             if (disabled) cls += ' disabled';
             if (isSelected) cls += ' selected';
@@ -919,7 +986,7 @@
         }
 
         const dateStr = state.selectedDate;
-        const today = new Date().toISOString().slice(0,10);
+        const today = formatDateLocal(new Date());
         const isToday = dateStr === today;
         const now = new Date();
         const currentHour = now.getHours();
@@ -1042,11 +1109,11 @@
             // 4. Notifier tous les administrateurs
             const admins = getUsers().filter(u => u.role === 'admin');
             admins.forEach(admin => {
-                addNotification(admin.id, `📩 Nouvelle réservation de ${client.name} pour ${service} le ${new Date(appt.date).toLocaleDateString('fr-FR')} à ${appt.time}`, 'info');
+                addNotification(admin.id, `📩 Nouvelle réservation de ${client.name} pour ${service} le ${new Date(appt.date + 'T00:00:00').toLocaleDateString('fr-FR')} à ${appt.time}`, 'info');
             });
 
             // 5. Notifier l'utilisateur (le client)
-            addNotification(user.id, `✅ Votre rendez-vous du ${new Date(appt.date).toLocaleDateString('fr-FR')} à ${appt.time} a été enregistré. En attente de confirmation.`, 'info');
+            addNotification(user.id, `✅ Votre rendez-vous du ${new Date(appt.date + 'T00:00:00').toLocaleDateString('fr-FR')} à ${appt.time} a été enregistré. En attente de confirmation.`, 'info');
 
             // 6. WhatsApp
             sendWhatsApp(client, appt);
@@ -1071,7 +1138,7 @@
             }
 
             showNotification(
-                `Rendez-vous confirmé pour ${name} le ${new Date(state.selectedDate).toLocaleDateString('fr-FR')} à ${state.selectedTime}`,
+                `Rendez-vous confirmé pour ${name} le ${new Date(state.selectedDate + 'T00:00:00').toLocaleDateString('fr-FR')} à ${state.selectedTime}`,
                 'fa-check-circle'
             );
             showNotification('📱 Message WhatsApp envoyé au salon.', 'fa-whatsapp', 3000);
@@ -1103,7 +1170,7 @@
         const container = $('#historyList');
         let items = [...state.appointments].sort((a,b) => b.id - a.id);
 
-        const today = new Date().toISOString().slice(0,10);
+        const today = formatDateLocal(new Date());
         if (filter === 'upcoming') items = items.filter(a => a.date >= today && a.status !== 'cancelled' && a.status !== 'rejected');
         else if (filter === 'past') items = items.filter(a => a.date < today);
         else if (filter === 'cancelled') items = items.filter(a => a.status === 'cancelled' || a.status === 'rejected');
@@ -1148,7 +1215,7 @@
                     // Notifier le client
                     const client = state.clients.find(c => c.id === appt.clientId);
                     if (client && client.userId) {
-                        addNotification(client.userId, `❌ Votre rendez-vous du ${new Date(appt.date).toLocaleDateString('fr-FR')} à ${appt.time} a été annulé.`, 'rejected');
+                        addNotification(client.userId, `❌ Votre rendez-vous du ${new Date(appt.date + 'T00:00:00').toLocaleDateString('fr-FR')} à ${appt.time} a été annulé.`, 'rejected');
                     }
                     showNotification(`Rendez-vous annulé.`, 'fa-trash');
                     renderHistory(filter);
@@ -1175,7 +1242,7 @@
     function renderDashboard() {
         if (state.currentUser.role !== 'admin') return;
 
-        const today = new Date().toISOString().slice(0,10);
+        const today = formatDateLocal(new Date());
         const todayApps = state.appointments.filter(a => a.date === today && a.status !== 'cancelled' && a.status !== 'rejected');
         const upcoming = state.appointments.filter(a => a.date >= today && a.status !== 'cancelled' && a.status !== 'rejected');
         const clients = state.clients.length;
@@ -1232,7 +1299,7 @@
                     // Notifier le client
                     const client = state.clients.find(c => c.id === appt.clientId);
                     if (client && client.userId) {
-                        addNotification(client.userId, `✅ Votre rendez-vous du ${new Date(appt.date).toLocaleDateString('fr-FR')} à ${appt.time} a été accepté !`, 'accepted');
+                        addNotification(client.userId, `✅ Votre rendez-vous du ${new Date(appt.date + 'T00:00:00').toLocaleDateString('fr-FR')} à ${appt.time} a été accepté !`, 'accepted');
                         // Si le client est connecté, mettre à jour le badge
                         if (state.currentUser.id === client.userId) {
                             updateNotificationBadge();
@@ -1257,7 +1324,7 @@
                     saveAppointments();
                     const client = state.clients.find(c => c.id === appt.clientId);
                     if (client && client.userId) {
-                        addNotification(client.userId, `❌ Votre rendez-vous du ${new Date(appt.date).toLocaleDateString('fr-FR')} à ${appt.time} a été refusé.`, 'rejected');
+                        addNotification(client.userId, `❌ Votre rendez-vous du ${new Date(appt.date + 'T00:00:00').toLocaleDateString('fr-FR')} à ${appt.time} a été refusé.`, 'rejected');
                         if (state.currentUser.id === client.userId) {
                             updateNotificationBadge();
                         }
@@ -1281,7 +1348,7 @@
                     saveAppointments();
                     const client = state.clients.find(c => c.id === appt.clientId);
                     if (client && client.userId) {
-                        addNotification(client.userId, `❌ Votre rendez-vous du ${new Date(appt.date).toLocaleDateString('fr-FR')} à ${appt.time} a été annulé par l'administrateur.`, 'rejected');
+                        addNotification(client.userId, `❌ Votre rendez-vous du ${new Date(appt.date + 'T00:00:00').toLocaleDateString('fr-FR')} à ${appt.time} a été annulé par l'administrateur.`, 'rejected');
                         if (state.currentUser.id === client.userId) {
                             updateNotificationBadge();
                         }
@@ -1301,7 +1368,7 @@
     // HOME STATS
     // ============================================================
     function renderHomeStats() {
-        const today = new Date().toISOString().slice(0,10);
+        const today = formatDateLocal(new Date());
         const todayApps = state.appointments.filter(a => a.date === today && a.status !== 'cancelled' && a.status !== 'rejected');
         const upcoming = state.appointments.filter(a => a.date >= today && a.status !== 'cancelled' && a.status !== 'rejected');
         $('#todayCount').textContent = todayApps.length;
